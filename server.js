@@ -96,7 +96,10 @@ io.on('connection', socket => {
   });
 
   socket.emit('rooms:list', publicRooms());
-
+socket.on('rooms:request', () => {
+  socket.on('rooms:request', () => {
+  socket.emit('rooms:list', publicRooms());
+});
   socket.on('room:create', (payload = {}, ack = () => {}) => {
     leaveRoom(socket);
 
