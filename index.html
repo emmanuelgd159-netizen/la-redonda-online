@@ -942,9 +942,61 @@ $('createRoom').onclick=()=>{$('newRoomName').value='Sala de '+($('playerName').
 $('roomVisibility').onclick=()=>{state.roomVisible=!state.roomVisible;$('roomVisibility').textContent='Mostrar en lista de salas: '+(state.roomVisible?'Sí':'No');};
 $('cancelCreateRoom').onclick=()=>$('createRoomModal').classList.remove('open');
 $('confirmCreateRoom').onclick=()=>{
- const name=$('newRoomName').value.trim()||'Sala de '+($('playerName').value.trim()||'Pibe'),password=$('newRoomPassword').value,max=+$('newRoomMax').value;
- const room={id:Date.now(),name,password,max,isAdmin:true,players:1,visible:state.roomVisible,minutes:3,goals:3,stadium:'potrero',fieldLevel:Math.min(5,Math.max(1,Math.floor(max/2))),size:Math.max(1,Math.floor(max/2)),roster:[{id:'me',name:($('playerName').value.trim()||'Pibe'),tag:($('playerNumber').value.trim()||'10').slice(0,2),team:'red',isMe:true,country:state.country,position:state.position}]};
- state.rooms.push(room);state.selectedRoom=room.id;state.currentRoom=room;$('createRoomModal').classList.remove('open');saveRooms();renderRooms();openRoom(room);
+ const name=$('newRoomName').value.trim()||'Sala de '+($('playerName').value.trim()||'Pibe');
+ const password=$('newRoomPassword').value;
+
+ if(password){
+  toast('Las contraseñas online todavía no están disponibles.');
+  return;
+ }
+
+ const playerName=$('playerName').value.trim()||'Pibe';
+
+ socket.emit('room:create',{
+  name,
+  playerName
+ },(response)=>{
+  if(!response||!response.ok){
+   toast(response?.error||'No se pudo crear la sala.');
+   return;
+  }
+
+  const data=response.room;
+
+  const room={
+   ...data,
+   id:String(data.code),
+   code:String(data.code),
+   players:1,
+   max:10,
+   visible:true,
+   isAdmin:true,
+   minutes:3,
+   goals:3,
+   stadium:'potrero',
+   fieldLevel:3,
+   size:3,
+   roster:(data.players||[]).map(p=>({
+    id:p.id,
+    name:p.name,
+    tag:p.id===socket.id?($('playerNumber').value.trim()||'10').slice(0,2):'',
+    team:p.team==='A'?'red':'blue',
+    isMe:p.id===socket.id,
+    country:state.country,
+    position:state.position
+   }))
+  };
+
+  state.selectedRoom=room.id;
+  state.currentRoom=room;
+
+  $('createRoomModal').classList.remove('open');
+
+  openRoom(room);
+  renderRooms();
+
+  toast('¡Sala online creada!');
+ });
 };
 function joinSelectedRoom(){
  const room=state.rooms.find(r=>r.id===state.selectedRoom&&r.visible!==false);
