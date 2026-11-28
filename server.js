@@ -95,10 +95,45 @@ io.on('connection', socket => {
     version: '4.0.0'
   });
 
-  socket.emit('rooms:list', publicRooms());
+socket.emit('rooms:list', publicRooms());
+
 socket.on('rooms:request', () => {
-  socket.on('rooms:request', () => {
   socket.emit('rooms:list', publicRooms());
+});
+
+socket.on('room:create', (payload = {}, ack = () => {}) => {
+  leaveRoom(socket);
+
+  const code = makeCode();
+
+  const room = {
+    code,
+    name: String(payload.name || 'Sala de potrero').trim().slice(0, 32),
+    createdAt: Date.now(),
+    players: new Map()
+  };
+
+  rooms.set(code, room);
+
+  const player = {
+    id: socket.id,
+    name: String(payload.playerName || 'Jugador').trim().slice(0, 18),
+    team: 'A',
+    ready: false
+  };
+
+  room.players.set(socket.id, player);
+
+  socket.join(code);
+  socket.data.roomCode = code;
+
+  ack({
+    ok: true,
+    room: publicRoom(room)
+  });
+
+  sendRoom(room);
+  broadcastRooms();
 });
   socket.on('room:create', (payload = {}, ack = () => {}) => {
     leaveRoom(socket);
