@@ -856,41 +856,42 @@ document.addEventListener('keyup',e=>{
  state.keys[key]=false;
  if(e.code==='Space')state.kickHeld=false;
 });
-window.addEventListener('blur',()=>{state.keys={};state.kickHeld=false;if(state.finalSkipTimer)cancelFinalSkip();});
-function playKissSound(){if(state.soundMuted)return;const c=audioContext();if(!c)return;const n=Math.floor(c.sampleRate*.22),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++){const t=i/n,env=Math.pow(1-t,2);d[i]=(Math.random()*2-1)*env*.42;}const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;f.type='bandpass';f.frequency.value=1250;f.Q.value=.7;g.gain.value=.65;src.connect(f);f.connect(g);g.connect(c.destination);src.start();}
-function triggerCelebrationOne(){const b=$('celebrationPicker').querySelector('[data-celebrate="1"]');if(!b||!$('celebrationPicker').classList.contains('open')||!user||state.goalCameraPlayer!==user||!state.goalPauseUntil||performance.now()>state.goalPauseUntil)return;b.classList.add('selected');state.celebrationPlayer=user;state.celebrationStart=performance.now();state.celebrationUntil=state.celebrationStart+1500;playKissSound();}
-$('celebrationPicker').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.celebrate!=='1')return;triggerCelebrationOne();}));
-$('finalSkip').addEventListener('pointerdown',e=>{if(matchMedia('(hover: none), (pointer: coarse)').matches){e.preventDefault();returnToRoomAfterResult();}else{e.preventDefault();$('finalSkip').setPointerCapture?.(e.pointerId);beginFinalSkip();}});
-$('finalSkip').addEventListener('pointerup',e=>{if(!matchMedia('(hover: none), (pointer: coarse)').matches)endFinalSkip();});
-$('finalSkip').addEventListener('pointercancel',cancelFinalSkip);$('finalSkip').addEventListener('lostpointercapture',()=>{if(state.finalSkipTimer)cancelFinalSkip();});
-const stick=$('stick'),nub=$('nub');let pointer=null;
-function setJoy(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.32,d=Math.hypot(dx,dy);if(d>max){dx=dx/d*max;dy=dy/d*max;}state.joy.x=dx/max;state.joy.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`;}
-stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);setJoy(e);});stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)setJoy(e);});
-function release(e){if(pointer===e.pointerId){pointer=null;state.joy.x=state.joy.y=0;nub.style.transform='translate(0,0)';}}
-stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);
-$('kick').addEventListener('pointerdown',e=>{e.preventDefault();state.kickHeld=true;kick();$('kick').setPointerCapture?.(e.pointerId);});
-['pointerup','pointerout','pointercancel','lostpointercapture'].forEach(ev=>$('kick').addEventListener(ev,()=>state.kickHeld=false));
-$('pauseMatch').onclick=()=>{if(state.matchOver)return;state.paused=!state.paused;if(state.paused){state.pauseAt=performance.now();stopStadiumAmbience();stopAllCommentary();}else{const delta=performance.now()-state.pauseAt;if(state.clockStarted)state.matchEnd+=delta;if(state.goalPauseUntil)state.goalPauseUntil+=delta;if(!state.soundMuted)startStadiumAmbience();} $('pauseMatch').textContent=state.paused?'REANUDAR':'PAUSAR';toast(state.paused?'PARTIDO PAUSADO':'PARTIDO REANUDADO');};$('endMatch').onclick=()=>{if(!state.matchOver){stopStadiumAmbience();stopAllCommentary();state.goalPauseUntil=0;$('goalBanner').classList.remove('show');showFinalResult();}};
-$('settingsBtn').onclick=()=>$('settings').classList.toggle('open');$('closeSettings').onclick=()=>$('settings').classList.remove('open');
-$('muteAllSound').onclick=()=>setAllSoundMuted(!state.soundMuted);$('ambienceVolume').oninput=e=>{state.ambienceVolume=Number(e.target.value)/100;if(state.ambienceMaster)state.ambienceMaster.gain.setTargetAtTime(state.ambienceVolume,state.audioCtx.currentTime,.025);};updateSoundControls();
-try{state.showFPS=localStorage.getItem('laRedondaShowFPS')==='1';}catch(e){}$('showFPS').checked=state.showFPS;$('fpsCounter').classList.toggle('visible',state.showFPS);$('fpsCounter').style.display=state.showFPS?'block':'none';$('showFPS').onchange=e=>{state.showFPS=e.target.checked;$('fpsCounter').classList.toggle('visible',state.showFPS);$('fpsCounter').style.display=state.showFPS?'block':'none';try{localStorage.setItem('laRedondaShowFPS',state.showFPS?'1':'0');}catch(err){}};
-$('swap').onclick=()=>{state.swap=!state.swap;layoutControls();};$('size').oninput=e=>{document.documentElement.style.setProperty('--control-size',e.target.value+'px');$('lobbyControlSize').value=e.target.value;};
-$('stickPos').onchange=layoutControls;$('kickPos').onchange=layoutControls;$('heightPos').oninput=layoutControls;$('zoom').onchange=e=>setZoomLevel(e.target.value);
-function layoutControls(){const a=state.swap?$('kickPos').value:$('stickPos').value,b=state.swap?$('stickPos').value:$('kickPos').value;stick.style.left=a==='left'?'18px':'auto';stick.style.right=a==='right'?'18px':'auto';$('kick').style.left=b==='left'?'18px':'auto';$('kick').style.right=b==='right'?'18px':'auto';stick.style.bottom=$('heightPos').value+'px';$('kick').style.bottom=$('heightPos').value+'px';}
-$('backBtn').onclick=()=>{const open=$('roomScreen').classList.contains('matchOverlay');if(open){$('roomScreen').classList.remove('matchOverlay');}else{$('roomScreen').classList.add('matchOverlay');renderRoom();}};
-$('exitRoomGame').onclick=()=>askConfirm('¿Querés salir de la sala y volver al listado? ',()=>{stopStadiumAmbience();stopAllCommentary();state.currentRoom=null;$('roomScreen').classList.remove('matchOverlay');$('settings').classList.remove('open');$('finalResult').classList.remove('open');if(state.finalTimer){clearInterval(state.finalTimer);state.finalTimer=null;}show('lobby');renderRooms();},'¿SALIR DE LA SALA?');
-$('resumeMatch').onclick=()=>$('roomScreen').classList.remove('matchOverlay');
-$('leaveMatch').onclick=()=>askConfirm('¿Querés salir de la sala y volver al listado?',()=>{stopStadiumAmbience();stopAllCommentary();state.currentRoom=null;$('roomScreen').classList.remove('matchOverlay');$('settings').classList.remove('open');$('finalResult').classList.remove('open');show('lobby');renderRooms();},'¿SALIR DE LA SALA?');
-function renderMatchMenu(){const r=state.currentRoom;$('matchRoomName').textContent=r?.name||'Sala de juego';const lists={red:$('menuRed'),blue:$('menuBlue'),spec:$('menuSpec')};Object.values(lists).forEach(x=>x.textContent='');(r?.roster||[]).forEach(p=>{const line=document.createElement('div');line.textContent=(p.country?.flag||'🇦🇷')+' '+(p.tag||'')+' '+p.name+' · 0 ms · '+(p.position?.id||'MC');lists[p.team||'spec'].appendChild(line);});}
-function saveRooms(){try{localStorage.setItem('laRedondaRooms',JSON.stringify(state.rooms));localStorage.setItem('laRedondaSelected',String(state.selectedRoom||''));}catch(e){}}
-function loadRooms(){try{const saved=JSON.parse(localStorage.getItem('laRedondaRooms')||'[]');if(Array.isArray(saved))state.rooms=saved;state.selectedRoom=Number(localStorage.getItem('laRedondaSelected'))||null;}catch(e){state.rooms=[];state.selectedRoom=null;}}
-let lastRoomTap={id:null,time:0};
 function renderRooms(){
- const list=$('roomList');$('roomCount').textContent=`${state.rooms.length} salas · local`;
+ const list=$('roomList');
  const visible=state.rooms.filter(r=>r.visible!==false);
- if(!visible.length){list.innerHTML='<div class="emptyRooms">Todavía no hay salas. Creá una para probar.</div>';return;}
- list.innerHTML=visible.map(r=>`<div class="roomRow ${state.selectedRoom===r.id?'selected':''}" data-room="${r.id}"><span>🏟️ ${String(r.name).replace(/[&<>"]/g,'')}${r.password?' 🔒':''}</span><b>${r.players||1}/${r.max||12}</b></div>`).join('');
- list.querySelectorAll('.roomRow').forEach(el=>el.onclick=()=>{const id=Number(el.dataset.room),now=performance.now(),doubleTap=lastRoomTap.id===id&&now-lastRoomTap.time<450;state.selectedRoom=id;saveRooms();if(doubleTap){lastRoomTap={id:null,time:0};joinSelectedRoom();}else{lastRoomTap={id,time:now};renderRooms();}});
+ $('roomCount').textContent=`${visible.length} salas · online`;
+
+ if(!visible.length){
+  list.innerHTML='<div class="emptyRooms">Todavía no hay salas online. ¡Creá una para empezar!</div>';
+  return;
+ }
+
+ list.innerHTML=visible.map(r=>{
+  const id=String(r.code||r.id);
+  const count=Array.isArray(r.players)?r.players.length:Number(r.players||0);
+  return `<div class="roomRow ${String(state.selectedRoom)===id?'selected':''}" data-room="${id}">
+   <span>🏟️ ${String(r.name||'Sala de potrero').replace(/[&<>"]/g,'')}</span>
+   <b>${count}/10</b>
+  </div>`;
+ }).join('');
+
+ list.querySelectorAll('.roomRow').forEach(el=>{
+  el.onclick=()=>{
+   const id=String(el.dataset.room);
+   const now=performance.now();
+   const doubleTap=lastRoomTap.id===id&&now-lastRoomTap.time<450;
+
+   state.selectedRoom=id;
+
+   if(doubleTap){
+    lastRoomTap={id:null,time:0};
+    joinSelectedRoom();
+   }else{
+    lastRoomTap={id,time:now};
+    renderRooms();
+   }
+  };
+ });
 }
 let selectedRosterId='me';
 function openRoom(room){
