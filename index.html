@@ -450,6 +450,15 @@ input[type=range]{width:105px;accent-color:#d4b88d}
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
+ const socket = io('https://la-redonda-online-test.onrender.com');
+
+socket.on('connect', () => {
+ console.log('La Redonda: conexión online establecida');
+});
+
+socket.on('connect_error', (error) => {
+ console.error('Error de conexión online:', error.message);
+});
 const screens=['welcome','identity','lobby','roomScreen','gameScreen'];
 function show(id){screens.forEach(s=>$(s).classList.toggle('active',s===id));}
 $('enterBtn').onclick=()=>show('identity');$('identityBack').onclick=()=>show('welcome');
