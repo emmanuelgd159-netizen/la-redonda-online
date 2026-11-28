@@ -999,10 +999,70 @@ $('confirmCreateRoom').onclick=()=>{
  });
 };
 function joinSelectedRoom(){
- const room=state.rooms.find(r=>r.id===state.selectedRoom&&r.visible!==false);
- if(!room){toast('Elegí una sala pública de la lista');return;}
- if(room.password){const pw=prompt('Esta sala tiene contraseña:');if(pw===null)return;if(pw!==room.password){toast('Contraseña incorrecta');return;}}
- openRoom(room);
+ const room=state.rooms.find(r=>String(r.id)===String(state.selectedRoom)&&r.visible!==false);
+
+ if(!room){
+  toast('Elegí una sala pública de la lista');
+  return;
+ }
+
+ // Si ya estamos dentro de esa sala, simplemente la abrimos.
+ if(room.roster?.some(p=>p.isMe)){
+  state.currentRoom=room;
+  openRoom(room);
+  return;
+ }
+
+ if(!socket.connected){
+  toast('No hay conexión con el servidor.');
+  return;
+ }
+
+ const playerName=$('playerName').value.trim()||'Pibe';
+
+ socket.emit('room:join',{
+  code:room.code,
+  playerName
+ },(response)=>{
+  if(!response||!response.ok){
+   toast(response?.error||'No se pudo entrar a la sala.');
+   return;
+  }
+
+  const data=response.room;
+
+  const joinedRoom={
+   ...room,
+   ...data,
+   id:String(data.code),
+   code:String(data.code),
+   players:data.players.length,
+   max:10,
+   visible:true,
+   isAdmin:false,
+   minutes:room.minutes||3,
+   goals:room.goals||3,
+   stadium:room.stadium||'potrero',
+   fieldLevel:room.fieldLevel||3,
+   roster:data.players.map(p=>({
+    id:p.id,
+    name:p.name,
+    tag:p.id===socket.id?($('playerNumber').value.trim()||'10').slice(0,2):'',
+    team:p.team==='A'?'red':'blue',
+    isMe:p.id===socket.id,
+    country:state.country,
+    position:state.position
+   }))
+  };
+
+  state.selectedRoom=joinedRoom.id;
+  state.currentRoom=joinedRoom;
+
+  openRoom(joinedRoom);
+  renderRooms();
+
+  toast('¡Te uniste a la sala!');
+ });
 }
 $('joinRoom').onclick=joinSelectedRoom;
 $('lobbySettings').onclick=()=>$('lobbyConfig').classList.add('open');$('closeLobbyConfig').onclick=()=>$('lobbyConfig').classList.remove('open');
