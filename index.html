@@ -462,6 +462,8 @@ socket.on('connect_error', (error) => {
  console.error('Error de conexión online:', error.message);
 });
  socket.on('rooms:list', (rooms) => {
+   console.log('SALAS RECIBIDAS DEL SERVIDOR:', rooms);
+  
  if(!Array.isArray(rooms)) return;
 
  state.rooms = rooms.map(room => ({
