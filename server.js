@@ -19,6 +19,10 @@ function publicRoom(room) {
   function publicRooms() {
   return [...rooms.values()].map(publicRoom);
 }
+
+  function broadcastRooms() {
+  io.emit('rooms:list', publicRooms());
+}
   return { code: room.code, name: room.name, players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, team: p.team, ready: p.ready })), createdAt: room.createdAt };
 }
 function sendRoom(room) { io.to(room.code).emit('room:update', publicRoom(room)); }
