@@ -482,7 +482,54 @@ socket.on('connect_error', (error) => {
    position: state.position
   }))
  }));
+socket.on('room:update', (data) => {
+ if(!data || !Array.isArray(data.players)) return;
 
+ const previous=state.rooms.find(r=>String(r.code)===String(data.code));
+
+ const updated={
+  ...(previous||{}),
+  ...data,
+  id:String(data.code),
+  code:String(data.code),
+  players:data.players.length,
+  max:10,
+  visible:true,
+  roster:data.players.map(p=>({
+   id:p.id,
+   name:p.name,
+   team:p.team==='A'?'red':'blue',
+   ready:p.ready,
+   isMe:p.id===socket.id,
+   tag:p.id===socket.id?($('playerNumber').value.trim()||'10').slice(0,2):'',
+   country:state.country,
+   position:state.position
+  }))
+ };
+
+ const index=state.rooms.findIndex(r=>String(r.code)===String(data.code));
+
+ if(index>=0){
+  state.rooms[index]=updated;
+ }else{
+  state.rooms.push(updated);
+ }
+
+ if(state.currentRoom && String(state.currentRoom.code)===String(data.code)){
+  state.currentRoom={
+   ...state.currentRoom,
+   ...updated,
+   minutes:state.currentRoom.minutes||3,
+   goals:state.currentRoom.goals||3,
+   stadium:state.currentRoom.stadium||'potrero',
+   fieldLevel:state.currentRoom.fieldLevel||3
+  };
+
+  renderRoom();
+ }
+
+ renderRooms();
+});
  renderRooms();
 });
 
