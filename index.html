@@ -484,6 +484,10 @@ socket.on('connect_error', (error) => {
    position: state.position
   }))
  }));
+  
+   renderRooms();
+});
+ 
 socket.on('room:update', (data) => {
  if(!data || !Array.isArray(data.players)) return;
 
