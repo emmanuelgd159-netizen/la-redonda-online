@@ -944,6 +944,7 @@ function loadRooms(){
 }
 
 function saveRooms(){} 
+ function triggerCelebrationOne(){const b=$('celebrationPicker').querySelector('[data-celebrate="1"]');if(!b||!$('celebrationPicker').classList.contains('open')||!user||state.goalCameraPlayer!==user||!state.goalPauseUntil||performance.now()>state.goalPauseUntil)return;b.classList.add('selected');state.celebrationPlayer=user;state.celebrationStart=performance.now();state.celebrationUntil=state.celebrationStart+1500;playKissSound();}
  function layoutControls(){const a=state.swap?$('kickPos').value:$('stickPos').value,b=state.swap?$('stickPos').value:$('kickPos').value;stick.style.left=a==='left'?'18px':'auto';stick.style.right=a==='right'?'18px':'auto';$('kick').style.left=b==='left'?'18px':'auto';$('kick').style.right=b==='right'?'18px':'auto';stick.style.bottom=$('heightPos').value+'px';$('kick').style.bottom=$('heightPos').value+'px';}
 function renderRooms(){
  const list=$('roomList');
