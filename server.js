@@ -222,7 +222,9 @@ io.on('connection', socket => {
       at: Date.now()
     });
   });
-
+socket.on('room:leave', () => {
+  leaveRoom(socket);
+});
   socket.on('disconnect', () => {
     leaveRoom(socket);
   });
