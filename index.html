@@ -1156,7 +1156,20 @@ $('lobbySettings').onclick=()=>$('lobbyConfig').classList.add('open');$('closeLo
 $('lobbyControlSize').oninput=e=>{document.documentElement.style.setProperty('--control-size',e.target.value+'px');$('size').value=e.target.value;};
 $('lobbyZoom').onchange=e=>setZoomLevel(e.target.value);
 $('changeName').onclick=()=>show('identity');
-$('leaveRoom').onclick=()=>askConfirm('¿Estás seguro de que querés salir de esta sala y volver a la lista?',()=>{stopStadiumAmbience();stopAllCommentary();if(state.currentRoom)saveRooms();state.currentRoom=null;$('roomScreen').classList.remove('matchOverlay');show('lobby');renderRooms();},'¿SALIR DE LA SALA?');
+$('leaveRoom').onclick=()=>askConfirm('¿Estás seguro de que querés salir de esta sala y volver a la lista?',()=>{
+ stopStadiumAmbience();
+ stopAllCommentary();
+
+ if(state.currentRoom){
+  socket.emit('room:leave');
+  saveRooms();
+ }
+
+ state.currentRoom=null;
+ $('roomScreen').classList.remove('matchOverlay');
+ show('lobby');
+ renderRooms();
+},'¿SALIR DE LA SALA?');
 $('roomMinutes').onchange=e=>{if(state.currentRoom){state.currentRoom.minutes=+e.target.value;saveRooms();}};
 $('roomGoals').onchange=e=>{if(state.currentRoom){state.currentRoom.goals=+e.target.value;saveRooms();}};
 $('roomStadium').onchange=e=>{state.stadiumStyle=e.target.value;if(state.currentRoom){state.currentRoom.stadium=e.target.value;state.activeMapId=e.target.value.startsWith('map:')?e.target.value.slice(4):null;saveRooms();const m=state.customMaps.find(x=>x.id===state.activeMapId);drawMapPreview(m||null);renderMapLibrary();}if($('gameScreen').classList.contains('active'))startStadiumAmbience();};
