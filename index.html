@@ -538,8 +538,7 @@ socket.on('room:update', (data) => {
 
  renderRooms();
 });
- renderRooms();
-});
+
 
 const screens=['welcome','identity','lobby','roomScreen','gameScreen'];
 function show(id){screens.forEach(s=>$(s).classList.toggle('active',s===id));}
