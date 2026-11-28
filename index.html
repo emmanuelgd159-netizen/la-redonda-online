@@ -459,6 +459,33 @@ socket.on('connect', () => {
 socket.on('connect_error', (error) => {
  console.error('Error de conexión online:', error.message);
 });
+ socket.on('rooms:list', (rooms) => {
+ if(!Array.isArray(rooms)) return;
+
+ state.rooms = rooms.map(room => ({
+  ...room,
+  id: String(room.code),
+  code: String(room.code),
+  players: Array.isArray(room.players) ? room.players.length : 0,
+  max: 10,
+  visible: true,
+  roster: (room.players || []).map(player => ({
+   id: player.id,
+   name: player.name,
+   team: player.team === 'A' ? 'red' : 'blue',
+   ready: player.ready,
+   isMe: player.id === socket.id,
+   tag: player.id === socket.id
+    ? ($('playerNumber').value.trim() || '10').slice(0,2)
+    : '',
+   country: state.country,
+   position: state.position
+  }))
+ }));
+
+ renderRooms();
+});
+
 const screens=['welcome','identity','lobby','roomScreen','gameScreen'];
 function show(id){screens.forEach(s=>$(s).classList.toggle('active',s===id));}
 $('enterBtn').onclick=()=>show('identity');$('identityBack').onclick=()=>show('welcome');
