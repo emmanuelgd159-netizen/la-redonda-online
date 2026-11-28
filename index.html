@@ -1024,7 +1024,14 @@ function moveRoster(id,team){
 document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>moveRoster(selectedRosterId,b.dataset.move));
 $('botsToggle').onclick=()=>$('botsPanel').style.display=$('botsPanel').style.display==='none'?'block':'none';
 $('botsApply').onclick=()=>{const room=state.currentRoom;if(!room)return;room.roster=room.roster.filter(p=>!p.isBot);if($('botsEnabled').checked){const count=+$('botsCount').value;for(let i=0;i<count;i++){const id='bot_'+(++state.botCounter);room.roster.push({id,name:'BOT '+(i+1),tag:'AI',team:'spec',isBot:true,position:positions[(i%3)+1]});}}renderRoom();saveRooms();toast($('botsEnabled').checked?'Bots agregados a espectadores':'Bots desactivados');};
-$('refreshRooms').onclick=()=>{loadRooms();renderRooms();toast('Lista actualizada');};
+$('refreshRooms').onclick=()=>{
+ if(!socket.connected){
+  toast('No hay conexión con el servidor.');
+  return;
+ }
+ socket.emit('rooms:request');
+ toast('Actualizando salas online...');
+};
 $('createRoom').onclick=()=>{$('newRoomName').value='Sala de '+($('playerName').value.trim()||'Pibe');$('newRoomPassword').value='';$('newRoomMax').value='12';state.roomVisible=true;$('roomVisibility').textContent='Mostrar en lista de salas: Sí';$('createRoomModal').classList.add('open');};
 $('roomVisibility').onclick=()=>{state.roomVisible=!state.roomVisible;$('roomVisibility').textContent='Mostrar en lista de salas: '+(state.roomVisible?'Sí':'No');};
 $('cancelCreateRoom').onclick=()=>$('createRoomModal').classList.remove('open');
