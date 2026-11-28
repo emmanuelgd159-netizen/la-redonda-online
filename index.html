@@ -1179,7 +1179,37 @@ if(chatHandle){
  const stopChatDrag=()=>{chatDrag=null;};chatHandle.addEventListener('pointerup',stopChatDrag);chatHandle.addEventListener('pointercancel',stopChatDrag);
 }
 
-function sendChat(){const input=$('chatInput'),msg=input.value.trim();if(!msg)return;const line=document.createElement('div');line.textContent=($('playerName').value.trim()||'Pibe')+': '+msg;$('chatMessages').appendChild(line);$('chatMessages').scrollTop=$('chatMessages').scrollHeight;input.value='';}
+function sendChat(){
+ const input=$('chatInput');
+ const msg=input.value.trim();
+
+ if(!msg)return;
+
+ if(!state.currentRoom){
+  toast('Primero tenés que entrar a una sala.');
+  return;
+ }
+
+ if(!socket.connected){
+  toast('No hay conexión con el servidor.');
+  return;
+ }
+
+ socket.emit('room:chat',{
+  message:msg
+ });
+
+ input.value='';
+}
+ socket.on('room:chat',(data)=>{
+ if(!data||!data.message)return;
+
+ const line=document.createElement('div');
+ line.textContent=data.playerName+': '+data.message;
+
+ $('chatMessages').appendChild(line);
+ $('chatMessages').scrollTop=$('chatMessages').scrollHeight;
+});
 $('sendChat').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
 
 $('ballSelectBtn').onclick=()=>{$('ballPicker').classList.add('open');document.querySelectorAll('[data-ball]').forEach(b=>b.classList.toggle('active',b.dataset.ball===state.ballSkin));};$('closeBallPicker').onclick=()=>$('ballPicker').classList.remove('open');document.querySelectorAll('[data-ball]').forEach(b=>b.onclick=()=>{state.ballSkin=b.dataset.ball;ball.r=state.ballSkin==='big'?15:10;document.querySelectorAll('[data-ball]').forEach(x=>x.classList.toggle('active',x===b));toast('Pelota cambiada');});
