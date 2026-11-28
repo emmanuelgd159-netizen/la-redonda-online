@@ -454,6 +454,8 @@ const $=id=>document.getElementById(id);
 
 socket.on('connect', () => {
  console.log('La Redonda: conexión online establecida');
+
+ socket.emit('rooms:request');
 });
 
 socket.on('connect_error', (error) => {
