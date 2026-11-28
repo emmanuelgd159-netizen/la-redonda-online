@@ -1250,7 +1250,30 @@ function sendChat(){
 $('sendChat').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat();});
 
 $('ballSelectBtn').onclick=()=>{$('ballPicker').classList.add('open');document.querySelectorAll('[data-ball]').forEach(b=>b.classList.toggle('active',b.dataset.ball===state.ballSkin));};$('closeBallPicker').onclick=()=>$('ballPicker').classList.remove('open');document.querySelectorAll('[data-ball]').forEach(b=>b.onclick=()=>{state.ballSkin=b.dataset.ball;ball.r=state.ballSkin==='big'?15:10;document.querySelectorAll('[data-ball]').forEach(x=>x.classList.toggle('active',x===b));toast('Pelota cambiada');});
-loadMapLibrary();refreshStadiumOptions();
+// Conectar controles de festejo y salida
+$('celebrationPicker').querySelector('[data-celebrate="1"]').onclick=()=>{
+ triggerCelebrationOne();
+};
+
+$('exitRoomGame').onclick=()=>{
+ $('leaveRoom').click();
+};
+
+$('finalSkip').addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ $('finalSkip').setPointerCapture(e.pointerId);
+ beginFinalSkip();
+});
+
+$('finalSkip').addEventListener('pointerup',e=>{
+ e.preventDefault();
+ endFinalSkip();
+});
+
+$('finalSkip').addEventListener('pointercancel',()=>{
+ cancelFinalSkip();
+});
+ loadMapLibrary();refreshStadiumOptions();
 loadRooms();renderRooms();layoutControls();requestAnimationFrame(frame);
 })();
 </script>
