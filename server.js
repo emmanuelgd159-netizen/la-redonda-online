@@ -32,12 +32,10 @@ function leaveRoom(socket) {
   const room = rooms.get(code);
   socket.leave(code);
   socket.data.roomCode = null;
-  if (!room) return;
-  room.players.delete(socket.id);
-  if (!room.players.size) rooms.delete(code);
-  else sendRoom(room);
+if (!room.players.size) rooms.delete(code);
+else sendRoom(room);
+broadcastRooms();
 }
-
 io.on('connection', socket => {
   socket.emit('server:ready', { version: '4.0.0' });
 
